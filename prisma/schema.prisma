@@ -1,0 +1,501 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  VIEWER
+  EDITOR
+  ADMIN
+}
+
+enum Status {
+  DRAFT
+  FINAL
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  name         String
+  passwordHash String   @map("password_hash")
+  role         Role     @default(VIEWER)
+
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  createdFacultyAvailable FacultyAvailable[] @relation("FacultyAvailableCreatedBy")
+  updatedFacultyAvailable FacultyAvailable[] @relation("FacultyAvailableUpdatedBy")
+  editedFacultyAvailable  FacultyAvailable[] @relation("FacultyAvailableLastEditedBy")
+
+  // Relations for all modules
+  createdBosMeetings BosMeeting[] @relation("BosMeetingsCreatedBy")
+  updatedBosMeetings BosMeeting[] @relation("BosMeetingsUpdatedBy")
+  editedBosMeetings BosMeeting[] @relation("BosMeetingsLastEditedBy")
+
+  createdPacMeetings PacMeeting[] @relation("PacMeetingsCreatedBy")
+  updatedPacMeetings PacMeeting[] @relation("PacMeetingsUpdatedBy")
+  editedPacMeetings PacMeeting[] @relation("PacMeetingsLastEditedBy")
+
+  createdCcMeetings CourseCoordinatorMeeting[] @relation("CcMeetingsCreatedBy")
+  updatedCcMeetings CourseCoordinatorMeeting[] @relation("CcMeetingsUpdatedBy")
+  editedCcMeetings CourseCoordinatorMeeting[] @relation("CcMeetingsLastEditedBy")
+
+  createdGroupHeadMeetings GroupHeadMeeting[] @relation("GroupHeadMeetingsCreatedBy")
+  updatedGroupHeadMeetings GroupHeadMeeting[] @relation("GroupHeadMeetingsUpdatedBy")
+  editedGroupHeadMeetings GroupHeadMeeting[] @relation("GroupHeadMeetingsLastEditedBy")
+
+  createdDeptUploads DepartmentDataUpload[] @relation("DeptUploadsCreatedBy")
+  updatedDeptUploads DepartmentDataUpload[] @relation("DeptUploadsUpdatedBy")
+  editedDeptUploads DepartmentDataUpload[] @relation("DeptUploadsLastEditedBy")
+
+  createdPhdData PhdRelatedData[] @relation("PhdDataCreatedBy")
+  updatedPhdData PhdRelatedData[] @relation("PhdDataUpdatedBy")
+  editedPhdData PhdRelatedData[] @relation("PhdDataLastEditedBy")
+
+  createdVisitingFaculty VisitingFaculty[] @relation("VisitingFacultyCreatedBy")
+  updatedVisitingFaculty VisitingFaculty[] @relation("VisitingFacultyUpdatedBy")
+  editedVisitingFaculty VisitingFaculty[] @relation("VisitingFacultyLastEditedBy")
+
+  createdStudentSupport StudentSupport[] @relation("StudentSupportCreatedBy")
+  updatedStudentSupport StudentSupport[] @relation("StudentSupportUpdatedBy")
+  editedStudentSupport StudentSupport[] @relation("StudentSupportLastEditedBy")
+
+  createdVocationalCourses VocationalCourse[] @relation("VocationalCoursesCreatedBy")
+  updatedVocationalCourses VocationalCourse[] @relation("VocationalCoursesUpdatedBy")
+  editedVocationalCourses VocationalCourse[] @relation("VocationalCoursesLastEditedBy")
+
+  createdVacCourses VacCourse[] @relation("VacCoursesCreatedBy")
+  updatedVacCourses VacCourse[] @relation("VacCoursesUpdatedBy")
+  editedVacCourses VacCourse[] @relation("VacCoursesLastEditedBy")
+
+  createdSkillDev SkillDevelopmentGuestLecture[] @relation("SkillDevCreatedBy")
+  updatedSkillDev SkillDevelopmentGuestLecture[] @relation("SkillDevUpdatedBy")
+  editedSkillDev SkillDevelopmentGuestLecture[] @relation("SkillDevLastEditedBy")
+
+  createdHackathons HackathonOtherEvent[] @relation("HackathonsCreatedBy")
+  updatedHackathons HackathonOtherEvent[] @relation("HackathonsUpdatedBy")
+  editedHackathons HackathonOtherEvent[] @relation("HackathonsLastEditedBy")
+
+  createdStudentHackathons StudentParticipationHackathon[] @relation("StudentHackathonsCreatedBy")
+  updatedStudentHackathons StudentParticipationHackathon[] @relation("StudentHackathonsUpdatedBy")
+  editedStudentHackathons StudentParticipationHackathon[] @relation("StudentHackathonsLastEditedBy")
+
+  createdIndustrialVisits IndustrialVisit[] @relation("IndustrialVisitsCreatedBy")
+  updatedIndustrialVisits IndustrialVisit[] @relation("IndustrialVisitsUpdatedBy")
+  editedIndustrialVisits IndustrialVisit[] @relation("IndustrialVisitsLastEditedBy")
+
+  createdPartialDelivery PartialDelivery[] @relation("PartialDeliveryCreatedBy")
+  updatedPartialDelivery PartialDelivery[] @relation("PartialDeliveryUpdatedBy")
+  editedPartialDelivery PartialDelivery[] @relation("PartialDeliveryLastEditedBy")
+
+  @@map("users")
+}
+
+/// Faculty Available
+model FacultyAvailable {
+  id              Int      @id @default(autoincrement())
+  academicYear    String?  @map("academic_year")
+  facultyName     String   @map("faculty_name")
+  yearOfJoining   String?  @map("year_of_joining")
+  studentFacultyRatio String? @map("student_faculty_ratio")
+  cadreRatio      String?  @map("cadre_ratio")
+
+  status       Status   @default(DRAFT)
+  createdById  Int      @map("created_by_id")
+  updatedById  Int      @map("updated_by_id")
+  lastEditedAt DateTime @default(now()) @map("last_edited_at")
+  lastEditedById Int?   @map("last_edited_by_id")
+
+  createdBy User @relation("FacultyAvailableCreatedBy", fields: [createdById], references: [id])
+  updatedBy User @relation("FacultyAvailableUpdatedBy", fields: [updatedById], references: [id])
+  lastEditedBy User? @relation("FacultyAvailableLastEditedBy", fields: [lastEditedById], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("faculty_available")
+}
+
+model BosMeeting {
+  id            Int      @id @default(autoincrement())
+  academicYear  String   @map("academic_year")
+  dateOfMeeting DateTime @map("date_of_meeting")
+  momLink       String?  @map("mom_link")
+
+  status         Status   @default(DRAFT)
+  createdById    Int      @map("created_by_id")
+  updatedById    Int      @map("updated_by_id")
+  lastEditedAt   DateTime @default(now()) @map("last_edited_at")
+  lastEditedById Int?     @map("last_edited_by_id")
+
+  createdBy   User @relation("BosMeetingsCreatedBy", fields: [createdById], references: [id])
+  updatedBy   User @relation("BosMeetingsUpdatedBy", fields: [updatedById], references: [id])
+  lastEditedBy User? @relation("BosMeetingsLastEditedBy", fields: [lastEditedById], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("bos_meetings")
+}
+
+model PacMeeting {
+  id                Int      @id @default(autoincrement())
+  academicYear      String   @map("academic_year")
+  dateOfMeeting     DateTime @map("date_of_meeting")
+  momLink           String?  @map("mom_link")
+  otherDocumentsLink String? @map("other_documents_link")
+
+  status         Status   @default(DRAFT)
+  createdById    Int      @map("created_by_id")
+  updatedById    Int      @map("updated_by_id")
+  lastEditedAt   DateTime @default(now()) @map("last_edited_at")
+  lastEditedById Int?     @map("last_edited_by_id")
+
+  createdBy   User @relation("PacMeetingsCreatedBy", fields: [createdById], references: [id])
+  updatedBy   User @relation("PacMeetingsUpdatedBy", fields: [updatedById], references: [id])
+  lastEditedBy User? @relation("PacMeetingsLastEditedBy", fields: [lastEditedById], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("pac_meetings")
+}
+
+model CourseCoordinatorMeeting {
+  id            Int      @id @default(autoincrement())
+  academicYear  String   @map("academic_year")
+  yearStandard  String?  @map("year_standard")
+  semester      String?
+  courseTitle   String   @map("course_title")
+  courseCoordinator String @map("course_coordinator")
+  dateOfMeeting DateTime @map("date_of_meeting")
+  momLink       String?  @map("mom_link")
+
+  status         Status   @default(DRAFT)
+  createdById    Int      @map("created_by_id")
+  updatedById    Int      @map("updated_by_id")
+  lastEditedAt   DateTime @default(now()) @map("last_edited_at")
+  lastEditedById Int?     @map("last_edited_by_id")
+
+  createdBy   User @relation("CcMeetingsCreatedBy", fields: [createdById], references: [id])
+  updatedBy   User @relation("CcMeetingsUpdatedBy", fields: [updatedById], references: [id])
+  lastEditedBy User? @relation("CcMeetingsLastEditedBy", fields: [lastEditedById], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("course_coordinator_meetings")
+}
+
+model GroupHeadMeeting {
+  id            Int      @id @default(autoincrement())
+  academicYear  String   @map("academic_year")
+  dateOfMeeting DateTime @map("date_of_meeting")
+  momLink       String?  @map("mom_link")
+
+  status         Status   @default(DRAFT)
+  createdById    Int      @map("created_by_id")
+  updatedById    Int      @map("updated_by_id")
+  lastEditedAt   DateTime @default(now()) @map("last_edited_at")
+  lastEditedById Int?     @map("last_edited_by_id")
+
+  createdBy   User @relation("GroupHeadMeetingsCreatedBy", fields: [createdById], references: [id])
+  updatedBy   User @relation("GroupHeadMeetingsUpdatedBy", fields: [updatedById], references: [id])
+  lastEditedBy User? @relation("GroupHeadMeetingsLastEditedBy", fields: [lastEditedById], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("group_head_meetings")
+}
+
+model DepartmentDataUpload {
+  id                Int      @id @default(autoincrement())
+  contentDescription String  @map("content_description") @db.Text
+  dateUploaded       DateTime @map("date_uploaded")
+  documentLink      String?  @map("document_link")
+
+  status         Status   @default(DRAFT)
+  createdById    Int      @map("created_by_id")
+  updatedById    Int      @map("updated_by_id")
+  lastEditedAt   DateTime @default(now()) @map("last_edited_at")
+  lastEditedById Int?     @map("last_edited_by_id")
+
+  createdBy   User @relation("DeptUploadsCreatedBy", fields: [createdById], references: [id])
+  updatedBy   User @relation("DeptUploadsUpdatedBy", fields: [updatedById], references: [id])
+  lastEditedBy User? @relation("DeptUploadsLastEditedBy", fields: [lastEditedById], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("department_data_uploads")
+}
+
+model PhdRelatedData {
+  id                    Int    @id @default(autoincrement())
+  month                 String
+  academicYear          String @map("academic_year")
+  registeredForPhd      Int    @default(0) @map("registered_for_phd")
+  phdPursuing           Int    @default(0) @map("phd_pursuing")
+  phdObtainedThisMonth  Int    @default(0) @map("phd_obtained_this_month")
+
+  status         Status   @default(DRAFT)
+  createdById    Int      @map("created_by_id")
+  updatedById    Int      @map("updated_by_id")
+  lastEditedAt   DateTime @default(now()) @map("last_edited_at")
+  lastEditedById Int?     @map("last_edited_by_id")
+
+  createdBy   User @relation("PhdDataCreatedBy", fields: [createdById], references: [id])
+  updatedBy   User @relation("PhdDataUpdatedBy", fields: [updatedById], references: [id])
+  lastEditedBy User? @relation("PhdDataLastEditedBy", fields: [lastEditedById], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("phd_related_data")
+}
+
+model VisitingFaculty {
+  id                  Int      @id @default(autoincrement())
+  name                String
+  organization        String
+  event               String
+  linkedinProfileLink String?  @map("linkedin_profile_link")
+  hoursSpent          Int?     @map("hours_spent")
+  startDate           DateTime? @map("start_date")
+  endDate             DateTime? @map("end_date")
+  eventDocumentLink   String?  @map("event_document_link")
+
+  status         Status   @default(DRAFT)
+  createdById    Int      @map("created_by_id")
+  updatedById    Int      @map("updated_by_id")
+  lastEditedAt   DateTime @default(now()) @map("last_edited_at")
+  lastEditedById Int?     @map("last_edited_by_id")
+
+  createdBy   User @relation("VisitingFacultyCreatedBy", fields: [createdById], references: [id])
+  updatedBy   User @relation("VisitingFacultyUpdatedBy", fields: [updatedById], references: [id])
+  lastEditedBy User? @relation("VisitingFacultyLastEditedBy", fields: [lastEditedById], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("visiting_faculty")
+}
+
+model StudentSupport {
+  id              Int     @id @default(autoincrement())
+  academicYear    String  @map("academic_year")
+  year            String?
+  semester        String?
+  studentType     String  @map("student_type")
+  numberOfStudents Int    @map("number_of_students")
+  programInvolved String? @map("program_involved")
+
+  status         Status   @default(DRAFT)
+  createdById    Int      @map("created_by_id")
+  updatedById    Int      @map("updated_by_id")
+  lastEditedAt   DateTime @default(now()) @map("last_edited_at")
+  lastEditedById Int?     @map("last_edited_by_id")
+
+  createdBy   User @relation("StudentSupportCreatedBy", fields: [createdById], references: [id])
+  updatedBy   User @relation("StudentSupportUpdatedBy", fields: [updatedById], references: [id])
+  lastEditedBy User? @relation("StudentSupportLastEditedBy", fields: [lastEditedById], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("student_support")
+}
+
+model VocationalCourse {
+  id            Int      @id @default(autoincrement())
+  academicYear  String   @map("academic_year")
+  year          String?
+  semester      String?
+  eventName     String   @map("event_name")
+  duration      String?
+  facilitator  String?
+  documentLink  String?  @map("document_link")
+
+  status         Status   @default(DRAFT)
+  createdById    Int      @map("created_by_id")
+  updatedById    Int      @map("updated_by_id")
+  lastEditedAt   DateTime @default(now()) @map("last_edited_at")
+  lastEditedById Int?     @map("last_edited_by_id")
+
+  createdBy   User @relation("VocationalCoursesCreatedBy", fields: [createdById], references: [id])
+  updatedBy   User @relation("VocationalCoursesUpdatedBy", fields: [updatedById], references: [id])
+  lastEditedBy User? @relation("VocationalCoursesLastEditedBy", fields: [lastEditedById], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("vocational_courses")
+}
+
+model VacCourse {
+  id                        Int    @id @default(autoincrement())
+  academicYear              String @map("academic_year")
+  year                      String?
+  semester                  String?
+  courseName                String @map("course_name")
+  numberOfStudents          Int    @default(0) @map("number_of_students")
+  studentsReceivedCertificates Int @default(0) @map("students_received_certificates")
+
+  status         Status   @default(DRAFT)
+  createdById    Int      @map("created_by_id")
+  updatedById    Int      @map("updated_by_id")
+  lastEditedAt   DateTime @default(now()) @map("last_edited_at")
+  lastEditedById Int?     @map("last_edited_by_id")
+
+  createdBy   User @relation("VacCoursesCreatedBy", fields: [createdById], references: [id])
+  updatedBy   User @relation("VacCoursesUpdatedBy", fields: [updatedById], references: [id])
+  lastEditedBy User? @relation("VacCoursesLastEditedBy", fields: [lastEditedById], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("vac_courses")
+}
+
+model SkillDevelopmentGuestLecture {
+  id              Int      @id @default(autoincrement())
+  programType     String   @map("program_type")
+  academicYear    String   @map("academic_year")
+  year            String?
+  semester        String?
+  programName     String   @map("program_name")
+  startDate       DateTime? @map("start_date")
+  endDate         DateTime? @map("end_date")
+  facilitator     String?
+  isCertified     String?  @map("is_certified")
+  numberCertified Int      @default(0) @map("number_certified")
+  documentLink    String?  @map("document_link")
+
+  status         Status   @default(DRAFT)
+  createdById    Int      @map("created_by_id")
+  updatedById    Int      @map("updated_by_id")
+  lastEditedAt   DateTime @default(now()) @map("last_edited_at")
+  lastEditedById Int?     @map("last_edited_by_id")
+
+  createdBy   User @relation("SkillDevCreatedBy", fields: [createdById], references: [id])
+  updatedBy   User @relation("SkillDevUpdatedBy", fields: [updatedById], references: [id])
+  lastEditedBy User? @relation("SkillDevLastEditedBy", fields: [lastEditedById], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("skill_development_guest_lectures")
+}
+
+model HackathonOtherEvent {
+  id                        Int      @id @default(autoincrement())
+  academicYear              String   @map("academic_year")
+  eventType                 String   @map("event_type")
+  eventName                 String   @map("event_name")
+  dateConducted             DateTime @map("date_conducted")
+  numberOfStudentsParticipated Int  @default(0) @map("number_of_students_participated")
+  documentLink              String?  @map("document_link")
+
+  status         Status   @default(DRAFT)
+  createdById    Int      @map("created_by_id")
+  updatedById    Int      @map("updated_by_id")
+  lastEditedAt   DateTime @default(now()) @map("last_edited_at")
+  lastEditedById Int?     @map("last_edited_by_id")
+
+  createdBy   User @relation("HackathonsCreatedBy", fields: [createdById], references: [id])
+  updatedBy   User @relation("HackathonsUpdatedBy", fields: [updatedById], references: [id])
+  lastEditedBy User? @relation("HackathonsLastEditedBy", fields: [lastEditedById], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("hackathons_other_events")
+}
+
+model StudentParticipationHackathon {
+  id                        Int    @id @default(autoincrement())
+  academicYear              String @map("academic_year")
+  eventName                 String @map("event_name")
+  hostedBy                 String @map("hosted_by")
+  collegeName              String? @map("college_name")
+  numberOfStudentsParticipated Int @default(0) @map("number_of_students_participated")
+  numberOfStudentsAwarded  Int    @default(0) @map("number_of_students_awarded")
+  documentLink              String? @map("document_link")
+
+  status         Status   @default(DRAFT)
+  createdById    Int      @map("created_by_id")
+  updatedById    Int      @map("updated_by_id")
+  lastEditedAt   DateTime @default(now()) @map("last_edited_at")
+  lastEditedById Int?     @map("last_edited_by_id")
+
+  createdBy   User @relation("StudentHackathonsCreatedBy", fields: [createdById], references: [id])
+  updatedBy   User @relation("StudentHackathonsUpdatedBy", fields: [updatedById], references: [id])
+  lastEditedBy User? @relation("StudentHackathonsLastEditedBy", fields: [lastEditedById], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("student_participation_hackathons")
+}
+
+model IndustrialVisit {
+  id                Int      @id @default(autoincrement())
+  academicYear      String   @map("academic_year")
+  year              String?
+  semester          String?
+  placeOfVisit      String   @map("place_of_visit")
+  visitDate         DateTime @map("visit_date")
+  numberOfStudents  Int      @default(0) @map("number_of_students")
+  documentLink      String?  @map("document_link")
+
+  status         Status   @default(DRAFT)
+  createdById    Int      @map("created_by_id")
+  updatedById    Int      @map("updated_by_id")
+  lastEditedAt   DateTime @default(now()) @map("last_edited_at")
+  lastEditedById Int?     @map("last_edited_by_id")
+
+  createdBy   User @relation("IndustrialVisitsCreatedBy", fields: [createdById], references: [id])
+  updatedBy   User @relation("IndustrialVisitsUpdatedBy", fields: [updatedById], references: [id])
+  lastEditedBy User? @relation("IndustrialVisitsLastEditedBy", fields: [lastEditedById], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("industrial_visits")
+}
+
+model PartialDelivery {
+  id              Int      @id @default(autoincrement())
+  academicYear    String   @map("academic_year")
+  year            String?
+  semester        String?
+  course          String
+  facilitatorName String   @map("facilitator_name")
+  qualification   String?
+  organization    String?
+  durationHours   Int?     @map("duration_hours")
+  startDate       DateTime? @map("start_date")
+  endDate         DateTime? @map("end_date")
+  documentLink    String?  @map("document_link")
+
+  status         Status   @default(DRAFT)
+  createdById    Int      @map("created_by_id")
+  updatedById    Int      @map("updated_by_id")
+  lastEditedAt   DateTime @default(now()) @map("last_edited_at")
+  lastEditedById Int?     @map("last_edited_by_id")
+
+  createdBy   User @relation("PartialDeliveryCreatedBy", fields: [createdById], references: [id])
+  updatedBy   User @relation("PartialDeliveryUpdatedBy", fields: [updatedById], references: [id])
+  lastEditedBy User? @relation("PartialDeliveryLastEditedBy", fields: [lastEditedById], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("partial_delivery")
+}
